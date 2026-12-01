@@ -1,7 +1,8 @@
 import { handleUpload } from "@vercel/blob/client";
 
 const MAX = 5 * 1024 * 1024;
-const BLOCKED = /\.(exe|msi|bat|cmd|com|scr|vbs|ps1|dll|lnk|hta|jar)$/i;
+const BLOCKED = /\.(exe|msi|bat|cmd|com|scr|vbs|ps1|dll|lnk|hta|jar|html?|xhtml|svg|xml|js|mjs)$/i;
+const NAME = /^[a-z0-9]{8,16}\.[a-z0-9]{1,8}$/;
 
 // pembatas sederhana per ip (best effort, per instance)
 const hits = new Map();
@@ -23,10 +24,12 @@ export async function POST(req) {
       request: req,
       onBeforeGenerateToken: async (pathname) => {
         if (limited(ip)) throw new Error("terlalu banyak upload, coba lagi 10 menit lagi");
+        if (!NAME.test(pathname)) throw new Error("nama file tidak valid");
         if (BLOCKED.test(pathname)) throw new Error("tipe file ini tidak diizinkan");
         return {
           maximumSizeInBytes: MAX,
-          addRandomSuffix: true,
+          addRandomSuffix: false,
+          allowOverwrite: false,
         };
       },
       onUploadCompleted: async () => {},

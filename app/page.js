@@ -4,7 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import { upload } from "@vercel/blob/client";
 
 const MAX = 5 * 1024 * 1024;
-const BLOCKED = /\.(exe|msi|bat|cmd|com|scr|vbs|ps1|dll|lnk|hta|jar)$/i;
+const BLOCKED = /\.(exe|msi|bat|cmd|com|scr|vbs|ps1|dll|lnk|hta|jar|html?|xhtml|svg|xml|js|mjs)$/i;
+
+function randomName(file) {
+  const m = /\.([a-z0-9]{1,8})$/i.exec(file.name);
+  const ext = m ? m[1].toLowerCase() : "bin";
+  const a = new Uint8Array(10);
+  crypto.getRandomValues(a);
+  const id = Array.from(a, (x) => "abcdefghijklmnopqrstuvwxyz0123456789"[x % 36]).join("");
+  return id + "." + ext;
+}
 const KEY = "uploader-history";
 
 function size(n) {
@@ -42,13 +51,13 @@ export default function Home() {
     if (BLOCKED.test(file.name)) return setErr("tipe file ini tidak diizinkan");
     setBusy({ name: file.name, pct: 0 });
     try {
-      const b = await upload(file.name, file, {
+      const b = await upload(randomName(file), file, {
         access: "public",
         handleUploadUrl: "/api/upload",
         onUploadProgress: ({ percentage }) =>
           setBusy({ name: file.name, pct: Math.round(percentage) }),
       });
-      save([{ url: b.url, name: file.name, size: file.size, at: Date.now() }, ...items]);
+      save([{ url: window.location.origin + "/" + b.pathname, name: file.name, size: file.size, at: Date.now() }, ...items]);
     } catch (e) {
       setErr(e.message || "upload gagal, coba lagi");
     } finally {

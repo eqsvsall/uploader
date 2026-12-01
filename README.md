@@ -16,7 +16,7 @@ npm run dev
 
 ## Catatan
 - File dikirim langsung dari browser ke Blob (tidak lewat fungsi server), jadi 5 MB aman.
-- Nama file diberi akhiran acak sehingga link tidak bisa ditebak.
+- Link berbentuk `domain-kamu/k3x9a0qwzp.jpg`: nama acak 10 karakter, dilayani lewat rewrite di `next.config.js` (tidak bisa ditebak, tidak bisa menimpa file lain).
 - Blok ekstensi berbahaya (exe, msi, bat, dll) ada di `app/api/upload/route.js` dan `app/page.js`.
 - Pembatas 20 upload / 10 menit per IP bersifat best effort. Kalau mulai disalahgunakan, tambahkan Cloudflare Turnstile.
 - Storage gratis Vercel Blob terbatas; pantau pemakaian di dashboard.
