@@ -4,7 +4,7 @@ import { Metal_Mania } from "next/font/google";
 const font = Metal_Mania({ subsets: ["latin"], weight: "400", display: "swap", variable: "--f" });
 
 export const metadata = {
-  title: "kirim file",
+  title: "eqsvsall",
   description: "upload file sampai 5 mb, dapat link langsung yang permanen",
 };
 export const viewport = { themeColor: "#f6f1e7" };
