@@ -171,7 +171,7 @@ export default function Home() {
   return (
     <main className="wrap">
       <header className="top">
-        <span className="logo">kirim file</span>
+        <span className="logo">uploader</span>
         <label className="snd">
           <sakuga-checkbox ref={snd} checked={sound ? "" : undefined}>suara</sakuga-checkbox>
         </label>
