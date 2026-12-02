@@ -55,15 +55,11 @@ h2 { font-weight: 400; font-size: 26px; margin-bottom: 14px; }
 .prog { display: grid; justify-items: center; margin-top: 16px; }
 .err { margin-top: 18px; background: var(--danger); border: var(--bd); border-radius: 14px; padding: 10px 16px; }
 
-.latest, .checker, .list { margin-top: 40px; }
+.latest, .list { margin-top: 40px; }
 .latest .sub { margin-top: 10px; }
 .latest .linkline { margin-top: 44px; }
 .linkline { background: var(--paper); border: var(--bd); border-radius: 14px; padding: 10px 14px; overflow-wrap: anywhere; box-shadow: 4px 4px 0 var(--ink); }
 .acts { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
-.check { margin-top: 12px; border: var(--bd); border-radius: 14px; padding: 8px 14px; overflow-wrap: anywhere; }
-.check.ok { background: var(--mint); }
-.check.bad { background: var(--danger); }
-.checker input[type="text"] { width: 100%; font: inherit; font-size: 20px; background: var(--paper); border: var(--bd); border-radius: 14px; padding: 10px 14px; box-shadow: 3px 3px 0 var(--ink); }
 
 .btn {
   display: inline-block; font: inherit; font-weight: 400; color: var(--ink); text-decoration: none;

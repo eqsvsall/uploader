@@ -5,7 +5,6 @@ import { upload } from "@vercel/blob/client";
 
 const MAX = 5 * 1024 * 1024;
 const BLOCKED = /\.(exe|msi|bat|cmd|com|scr|vbs|ps1|dll|lnk|hta|jar|html?|xhtml|svg|xml|js|mjs)$/i;
-const NAME = /^[a-z0-9]{8,16}\.[a-z0-9]{1,8}$/;
 const KEY = "uploader-history";
 
 function size(n) {
@@ -53,14 +52,12 @@ export default function Home() {
   const [latest, setLatest] = useState(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const [check, setCheck] = useState(null);
   const [fancy, setFancy] = useState(null); // null = memuat, true = aura siap, false = gagal
   const [sound, setSound] = useState(true);
 
   const dz = useRef(null);
   const prog = useRef(null);
   const toast = useRef(null);
-  const inp = useRef(null);
   const snd = useRef(null);
   const cp = useRef(null);
   const queue = useRef(Promise.resolve());
@@ -103,7 +100,6 @@ export default function Home() {
   /* ---------- upload ---------- */
   const sendOne = useCallback(async (file) => {
     setErr("");
-    setCheck(null);
     if (file.size > MAX) return setErr(file.name + " lebih dari 5 mb");
     if (file.size === 0) return setErr(file.name + " kosong");
     if (BLOCKED.test(file.name)) return setErr("tipe file " + file.name + " tidak diizinkan");
@@ -152,39 +148,6 @@ export default function Home() {
     el.setAttribute("text", t);
     try { el.text = t; } catch (_) {}
   }, [latest, fancy]);
-
-  /* ---------- cek link ---------- */
-  const doCheck = useCallback(async (text) => {
-    setErr("");
-    const last = String(text || "").trim().split(/[?#]/)[0].split("/").filter(Boolean).pop() || "";
-    if (!NAME.test(last)) {
-      setCheck({ ok: false, msg: "bentuk link tidak dikenal, harus seperti namaacak.jpg" });
-      return;
-    }
-    try {
-      const r = await fetch("/" + last, { method: "HEAD" });
-      if (r.ok) {
-        const type = r.headers.get("content-type") || "";
-        const len = Number(r.headers.get("content-length")) || 0;
-        setCheck({ ok: true, name: last, msg: "file ada" + (type ? ", " + type : "") + (len ? ", " + size(len) : "") });
-        say("file ada");
-      } else {
-        setCheck({ ok: false, msg: "file tidak ditemukan" });
-      }
-    } catch (_) {
-      setCheck({ ok: false, msg: "gagal mengecek, coba lagi" });
-    }
-  }, []);
-  const checkRef = useRef(doCheck);
-  checkRef.current = doCheck;
-
-  useEffect(() => {
-    const el = inp.current;
-    if (!el) return;
-    const h = (e) => checkRef.current(e.detail);
-    el.addEventListener("aura-submit", h);
-    return () => el.removeEventListener("aura-submit", h);
-  }, [fancy]);
 
   useEffect(() => {
     const el = snd.current;
@@ -254,17 +217,6 @@ export default function Home() {
         </section>
       )}
 
-      <section className="checker">
-        <h2>cek link</h2>
-        {fancy === false ? (
-          <form onSubmit={(e) => { e.preventDefault(); doCheck(e.currentTarget.elements.c.value); }}>
-            <input name="c" type="text" placeholder="tempel link, lalu enter" aria-label="cek link" />
-          </form>
-        ) : (
-          <aura-input ref={inp} placeholder="tempel link, lalu enter" label="cek link" />
-        )}
-        {check && <p className={"check " + (check.ok ? "ok" : "bad")} role="status">{check.msg}</p>}
-      </section>
 
       {items.length > 0 && (
         <section className="list">
