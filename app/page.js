@@ -1,9 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { upload } from "@vercel/blob/client";
 
-const MAX = 5 * 1024 * 1024;
+const MAX = 4.5 * 1024 * 1024;
 const BLOCKED = /\.(exe|msi|bat|cmd|com|scr|vbs|ps1|dll|lnk|hta|jar|html?|xhtml|svg|xml|js|mjs)$/i;
 const KEY = "uploader-history";
 
@@ -14,16 +13,28 @@ function size(n) {
   return (n / 1024 / 1024).toFixed(1) + " mb";
 }
 
-function randomName(file) {
-  const m = /\.([a-z0-9]{1,8})$/i.exec(file.name);
-  const ext = m ? m[1].toLowerCase() : "bin";
-  const a = new Uint8Array(10);
-  crypto.getRandomValues(a);
-  const id = Array.from(a, (x) => "abcdefghijklmnopqrstuvwxyz0123456789"[x % 36]).join("");
-  return id + "." + ext;
+// upload lewat XHR biar progress-nya kebaca
+function uploadWithProgress(file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/upload");
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total);
+    };
+    xhr.onload = () => {
+      let json;
+      try { json = JSON.parse(xhr.responseText); } catch (_) { json = null; }
+      if (xhr.status >= 200 && xhr.status < 300 && json) resolve(json);
+      else reject(new Error((json && json.error) || "upload gagal, coba lagi"));
+    };
+    xhr.onerror = () => reject(new Error("upload gagal, coba lagi"));
+    xhr.send(fd);
+  });
 }
 
-// tampilkan tanpa https:// -> uploader-vsall.vercel.app/namaacak.jpg
+// tampilkan link gofile tanpa https://
 function shown(url) {
   try {
     const u = new URL(url);
@@ -100,19 +111,17 @@ export default function Home() {
   /* ---------- upload ---------- */
   const sendOne = useCallback(async (file) => {
     setErr("");
-    if (file.size > MAX) return setErr(file.name + " lebih dari 5 mb");
+    if (file.size > MAX) return setErr(file.name + " lebih dari 4.5 mb");
     if (file.size === 0) return setErr(file.name + " kosong");
     if (BLOCKED.test(file.name)) return setErr("tipe file " + file.name + " tidak diizinkan");
     setBusy(true);
     if (prog.current && prog.current.reset) prog.current.reset();
     try {
-      const b = await upload(randomName(file), file, {
-        access: "public",
-        handleUploadUrl: "/api/upload",
-        onUploadProgress: ({ percentage }) => { if (prog.current && prog.current.set) prog.current.set(Math.min(0.99, percentage / 100)); },
+      const b = await uploadWithProgress(file, (pct) => {
+        if (prog.current && prog.current.set) prog.current.set(Math.min(0.99, pct));
       });
       if (prog.current && prog.current.set) prog.current.set(1);
-      const url = window.location.origin + "/" + b.pathname;
+      const url = b.downloadPage;
       const row = { url, name: file.name, size: file.size, at: Date.now() };
       setLatest(row);
       save([row, ...itemsRef.current]);
@@ -179,7 +188,7 @@ export default function Home() {
 
       <section className="hero">
         <h1>upload, salin link, selesai.</h1>
-        <p className="lead">tanpa akun. maksimal 5 mb. link langsung dan permanen.</p>
+        <p className="lead">tanpa akun. maksimal 4.5 mb. link lewat gofile.</p>
       </section>
 
       <section className="zone" aria-label="upload file">

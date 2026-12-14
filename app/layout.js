@@ -5,7 +5,7 @@ const font = Metal_Mania({ subsets: ["latin"], weight: "400", display: "swap", v
 
 export const metadata = {
   title: "kirim file",
-  description: "upload file sampai 5 mb, dapat link langsung yang permanen",
+  description: "upload file sampai 4.5 mb, dapat link download langsung",
 };
 export const viewport = { themeColor: "#f6f1e7" };
 
